@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+<meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+  GadaaSystem.com</title>
+  <meta name="description" content="A native-level knowledge hub on the Gadaa system of the Oromo people." />
+  <style>
+
+    :root{
+      --bg:#061428;
+      --bg2:#0b1d39;
+      --panel:rgba(255,255,255,.06);
+      --panel-strong:rgba(255,255,255,.09);
+      --primary:#eaf1ff;
+      --accent:#7fa9ff;
+      --secondary:#a9bee4;
+      --text:#eef4ff;
+      --muted:#b8c7e2;
+      --line:rgba(255,255,255,.10);
+      --line-strong:rgba(127,169,255,.18);
+      --shadow:0 20px 55px rgba(0,0,0,.34);
+      --radius:22px;
+      --max:1180px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(127,169,255,.18), transparent 30%),
+        radial-gradient(circle at 82% 14%, rgba(74,116,214,.12), transparent 28%),
+        linear-gradient(180deg,var(--bg) 0%, #081425 42%, #09111f 100%);
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      line-height:1.7;
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255,255,255,.08) 0 1px, transparent 1px),
+        radial-gradient(circle at 85% 25%, rgba(255,255,255,.06) 0 1px, transparent 1px),
+        radial-gradient(circle at 65% 80%, rgba(127,169,255,.06) 0 1px, transparent 1px);
+      background-size:180px 180px;
+      opacity:.34;
+      z-index:-1;
+    }
+    a{color:inherit;text-decoration:none}
+    button,input,textarea{font:inherit}
+    .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+    .skip-link{position:absolute;left:-999px;top:10px;background:#fff;color:var(--bg);padding:10px 14px;border-radius:999px;z-index:9999;box-shadow:var(--shadow)}
+    .skip-link:focus{left:12px}
+    .site-header{
+      position:sticky;top:0;z-index:1000;
+      backdrop-filter:blur(18px);
+      background:rgba(6,16,31,.84);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .header-inner{
+      display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+      padding:14px 0;
+      position:relative;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;white-space:nowrap;
+      margin-right:0;min-width:0;order:0;color:#f4f7ff;
+      flex:0 0 auto;
+    }
+    .brand-mark{
+      width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg,rgba(127,169,255,.22),rgba(9,22,43,.76));
+      color:#fff;font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.04em;flex:0 0 auto
+    }
+    .brand-text{font-family:Georgia,"Times New Roman",serif;font-size:1.08rem;letter-spacing:.03em}
+    .brand-sub{display:block;color:rgba(243,246,255,.66);font-size:.78rem;margin-top:1px}
+
+    .search-wrap{
+      position:relative;
+      flex:0 1 180px;
+      min-width:140px;
+      max-width:180px;
+      order:1
+    }
+    .search-wrap input{
+      width:100%;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      background:rgba(255,255,255,.07);
+      padding:10px 14px 10px 38px;
+      color:#f3f6ff;
+      outline:none;
+      box-shadow:0 2px 12px rgba(0,0,0,.12)
+    }
+    .search-wrap input::placeholder{color:rgba(243,246,255,.68)}
+    .search-wrap input:focus{border-color:rgba(127,169,255,.6);box-shadow:0 0 0 4px rgba(127,169,255,.12)}
+    .search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:rgba(243,246,255,.72);pointer-events:none}
+    .search-results{
+      position:absolute;top:calc(100% + 8px);left:0;right:0;display:none;background:#0d1730;
+      border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;max-height:320px;overflow-y:auto
+    }
+    .search-results.active{display:block}
+    .search-item{display:block;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .search-item:hover{background:rgba(127,169,255,.10)}
+    .search-item strong{display:block}.search-item small{display:block;color:var(--muted)}
+
+    .nav-toggle{
+      display:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#f5f8ff;border-radius:12px;padding:9px 12px;cursor:pointer;order:3
+    }
+    .site-nav{
+      display:flex;align-items:center;gap:8px;flex-wrap:wrap;order:2;margin-left:auto;
+      justify-content:flex-end
+    }
+    .site-nav a{
+      padding:9px 13px;border-radius:999px;color:rgba(243,246,255,.92);
+      transition:all .18s ease;font-size:.92rem;white-space:nowrap;
+      border:1px solid rgba(159,192,255,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      font-weight:700;letter-spacing:.01em;
+      box-shadow:0 8px 22px rgba(0,0,0,.10)
+    }
+    .site-nav a:hover,.site-nav a.active{
+      color:#fff;background:rgba(118,154,255,.22);border-color:rgba(135,169,255,.38);
+      transform:translateY(-1px)
+    }
+
+    .section{
+      padding:88px 0 36px;
+      scroll-margin-top:92px;
+      position:relative;
+      overflow:hidden;
+    }
+    .section::before{
+      content:"";
+      position:absolute;
+      inset:14px auto auto 0;
+      width:100%;
+      height:1px;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);
+      pointer-events:none;
+    }
+    .section::after{
+      content:"";
+      position:absolute;
+      right:-120px;
+      top:80px;
+      width:260px;height:260px;border-radius:50%;
+      border:1px solid rgba(255,255,255,.06);
+      pointer-events:none;
+      opacity:.55;
+    }
+    #home{background:
+      radial-gradient(circle at 12% 12%, rgba(119,158,255,.16), transparent 24%),
+      linear-gradient(180deg,#071424 0%, #08162a 100%);}
+    #grades{background:
+      radial-gradient(circle at 84% 18%, rgba(126,199,255,.12), transparent 22%),
+      linear-gradient(180deg,#0b1830 0%, #102643 100%);}
+    #parties{background:
+      radial-gradient(circle at 18% 22%, rgba(115,205,255,.10), transparent 22%),
+      linear-gradient(180deg,#0d1d33 0%, #16304e 100%);}
+    #customs{background:
+      radial-gradient(circle at 78% 16%, rgba(153,213,180,.10), transparent 22%),
+      linear-gradient(180deg,#0c1f2e 0%, #12384a 100%);}
+    #federations{background:
+      radial-gradient(circle at 16% 12%, rgba(183,160,255,.10), transparent 22%),
+      linear-gradient(180deg,#091423 0%, #1a2840 100%);}
+    #about{background:
+      radial-gradient(circle at 84% 18%, rgba(255,255,255,.08), transparent 22%),
+      linear-gradient(180deg,#0d1728 0%, #203651 100%);}
+    #contact{background:
+      radial-gradient(circle at 16% 16%, rgba(135,176,255,.12), transparent 22%),
+      linear-gradient(180deg,#0a1627 0%, #132845 100%);}
+
+    .section-head{max-width:840px;margin-bottom:24px}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;color:#9cc0ff;text-transform:uppercase;
+      letter-spacing:.18em;font-size:.75rem;font-weight:700;margin-bottom:10px
+    }
+    .eyebrow::before{content:"";width:28px;height:1px;background:rgba(127,169,255,.35)}
+    h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;line-height:1.08;margin:0}
+    .section-head h2{font-size:clamp(2rem,4vw,3.4rem);margin-bottom:12px;letter-spacing:.01em;color:#eef4ff}
+    .section-head p{color:rgba(234,240,255,.78);font-size:1.03rem;max-width:780px;margin:0}
+    .section-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:7px 12px;border-radius:999px;
+      border:1px solid rgba(160,189,255,.18);
+      background:rgba(255,255,255,.06);
+      color:#cfe0ff;font-size:.8rem;font-weight:700;
+      letter-spacing:.08em;text-transform:uppercase;
+      margin-bottom:12px;
+    }
+    .section-badge::before{
+      content:"";
+      width:8px;height:8px;border-radius:50%;
+      background:currentColor;opacity:.95;
+      box-shadow:0 0 0 4px rgba(127,169,255,.08);
+    }
+
+    .hero{min-height:calc(100vh - 84px);display:grid;align-items:center;padding:26px 0 36px}
+    .hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:28px;align-items:center}
+    .hero-copy h1{font-size:clamp(3rem,8vw,6rem);line-height:.92;margin:10px 0 14px;color:#f4f7ff}
+    .subtitle{color:#c5d6ff;font-size:clamp(1.08rem,2vw,1.28rem);margin:0 0 16px;max-width:620px}
+    .lead{color:rgba(238,244,255,.8);font-size:1.03rem;max-width:640px;margin:0}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);transition:transform .18s ease,box-shadow .18s ease,background .18s ease;cursor:pointer
+    }
+    .btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+    .btn.primary{background:linear-gradient(180deg,#7ea7ff,#5f84d9);color:#fff;border-color:rgba(255,255,255,.08)}
+    .btn.ghost{background:rgba(255,255,255,.08);color:#f7f9ff}
+    .hero-art{
+      position:relative;aspect-ratio:1/1;border-radius:50%;border:1px solid rgba(255,255,255,.12);
+      background:radial-gradient(circle at center,rgba(255,255,255,.95) 0 24%,rgba(126,167,255,.10) 24% 40%,transparent 41%),
+      linear-gradient(145deg,rgba(126,167,255,.12),rgba(255,255,255,.04));
+      display:grid;place-items:center;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.22);min-width:280px
+    }
+    .hero-art svg{width:72%;height:auto;opacity:.86;color:rgba(14,31,61,.56)}
+    .orb{position:absolute;border:1px solid rgba(255,255,255,.15);border-radius:50%}
+    .orb.one{width:76%;height:76%}.orb.two{width:50%;height:50%}.orb.three{width:25%;height:25%}
+    .core{
+      width:94px;height:94px;border-radius:50%;display:grid;place-items:center;
+      background:rgba(255,255,255,.92);border:1px solid rgba(126,167,255,.28);color:var(--primary);
+      font-family:Georgia,serif;font-size:2rem;box-shadow:0 10px 24px rgba(0,0,0,.08);z-index:1
+    }
+
+    .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+    .card,.panel,.grade-card,.party-card,.list-card,.contact-card,.form-card,.timeline-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.045));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(12px);
+    }
+    .card{
+      padding:20px 20px 18px;
+      transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease
+    }
+    .card:hover{transform:translateY(-4px);border-color:rgba(127,169,255,.28);box-shadow:0 20px 50px rgba(0,0,0,.2);background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06))}
+    .card h3{font-size:1.18rem;margin:0 0 10px;color:#f5f8ff}.card p{margin:0;color:var(--muted)} .card .tag{display:inline-block;color:#91b2ff;text-transform:uppercase;letter-spacing:.12em;font-size:.74rem;font-weight:700;margin-bottom:10px}
+    .panel{padding:22px}
+    .home-close{margin-top:22px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center;overflow:hidden;position:relative}
+    .home-close::after{content:"";position:absolute;inset:auto -18% -40% auto;width:320px;height:320px;border-radius:50%;border:1px solid rgba(127,169,255,.16);pointer-events:none}
+    .home-close h3{color:#f5f8ff}
+    .home-close p{margin:8px 0 0;color:var(--muted)} .motif{color:rgba(208,224,255,.62)} .motif svg{width:100%;height:auto}
+    .grid-8{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+    .grade-card{padding:20px}
+    .meta-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
+    .meta{color:#91b2ff;text-transform:uppercase;letter-spacing:.12em;font-size:.74rem;font-weight:700}
+    .age{color:var(--secondary);font-weight:700}
+    .grade-card h3{color:#f5f8ff}
+    .grade-card p{margin:10px 0 0;color:var(--muted)}
+    .summary{margin-top:16px;color:rgba(238,244,255,.78)}
+    .party-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+    .party-card{padding:20px}
+    .party-card h3{font-size:1.2rem;margin-bottom:8px;color:#f5f8ff}
+    .party-card p{color:var(--muted);margin:0}
+    .party-points{margin:14px 0 0;padding-left:18px;color:#eef4ff}
+    .party-points li+li{margin-top:8px}
+    .party-chip{display:inline-block;margin-top:14px;padding:7px 10px;border-radius:999px;background:rgba(127,169,255,.12);color:#bcd1ff;font-size:.88rem;border:1px solid rgba(127,169,255,.16)}
+    .timeline-card{padding:18px;margin-top:18px}
+    .timeline-card h3{color:#f5f8ff}
+    .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+    .timeline-step{padding:14px 12px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);text-align:center}
+    .timeline-step strong{display:block;color:#91b2ff}
+    .timeline-step span{display:block;color:var(--muted);font-size:.9rem;margin-top:4px}
+    .timeline-note{margin-top:12px;color:#dce8ff}
+    .feature-panel{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start;margin-top:18px}
+    .feature-copy p{color:var(--muted);margin:0 0 12px}
+    .feature-side{display:grid;gap:14px}
+    .feature-mini{padding:16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+    .feature-mini h4{margin-bottom:6px;font-size:1rem;color:#f5f8ff}
+    .feature-mini p{margin:0;color:var(--muted)}
+    .dual-lists{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+    .list-card{padding:18px}
+    .list-card h3{font-size:1.2rem;margin-bottom:10px;color:#f5f8ff}
+    .list-card ul{margin:0;padding-left:18px;color:#eef4ff}
+    .list-card li+li{margin-top:10px}
+    .list-card p{color:var(--muted);margin:8px 0 0}
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+    .contact-card{
+      padding:18px;display:flex;gap:14px;align-items:flex-start;transition:transform .18s ease;
+      background:rgba(255,255,255,.06)
+    }
+    .contact-card:hover{transform:translateY(-2px)}
+    .icon-badge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(127,169,255,.12);color:#92b5ff;font-size:1.05rem;flex:0 0 auto}
+    .contact-card strong{display:block;margin-bottom:4px;color:#f5f8ff}
+    .contact-card p{margin:0;color:var(--muted)}
+    .form-card{padding:18px;margin-top:16px}
+    .form-card h3{color:#f5f8ff}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:flex;flex-direction:column;gap:8px}
+    .field span{font-size:.92rem;color:#bcd1ff;font-weight:700}
+    .field input,.field textarea{
+      width:100%;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:13px 14px;
+      background:rgba(8,15,28,.72);color:var(--text);outline:none
+    }
+    .field input::placeholder,.field textarea::placeholder{color:rgba(238,244,255,.55)}
+    .field input:focus,.field textarea:focus{border-color:rgba(127,169,255,.6);box-shadow:0 0 0 4px rgba(127,169,255,.12)}
+    .field textarea{min-height:140px;resize:vertical}
+    .full{grid-column:1/-1}
+    .form-actions{margin-top:14px;display:flex;justify-content:flex-start}
+    .about-stack{display:grid;gap:16px;margin-top:18px}
+    .about-block{padding:20px}
+    .about-block p{margin:0;color:var(--muted)} .about-block strong{color:#f5f8ff}
+    .footer{
+      margin-top:30px;padding:28px 0 36px;border-top:1px solid rgba(255,255,255,.08);
+      background:rgba(4,9,18,.35)
+    }
+    .footer-inner{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+    .footer h3{font-size:1.25rem;margin-bottom:8px;color:#f4f7ff}
+    .footer p{margin:0;color:rgba(234,240,255,.72)}
+    .footer-links{display:flex;gap:12px;flex-wrap:wrap}
+    .footer-links a{color:rgba(234,240,255,.72)}
+    .footer-links a:hover{color:#fff}
+    .top-btn{
+      position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;
+      border:1px solid rgba(255,255,255,.14);background:rgba(6,16,31,.92);color:#fff;
+      box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(8px);
+      transition:opacity .2s ease,transform .2s ease;cursor:pointer;z-index:900
+    }
+    .top-btn.show{opacity:1;pointer-events:auto;transform:none}
+    .mini-note{margin-top:12px;color:#d6e2ff;font-size:.97rem}
+    .section-title-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+    .chip{padding:6px 10px;border-radius:999px;background:rgba(127,169,255,.10);color:#bdd0ff;font-size:.85rem;border:1px solid rgba(127,169,255,.12)}
+    .fade-up{animation:fadeUp .7s ease both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @media (max-width:980px){
+      .hero-grid,.feature-panel,.home-close,.dual-lists,.contact-grid,.grid-8,.party-grid,.card-grid{grid-template-columns:1fr}
+      .timeline{grid-template-columns:1fr 1fr}
+      .site-nav{
+        display:none;position:absolute;right:20px;top:70px;width:min(320px, calc(100vw - 40px));
+        background:rgba(6,16,31,.98);border:1px solid rgba(255,255,255,.10);border-radius:18px;
+        box-shadow:var(--shadow);padding:10px;flex-direction:column;align-items:stretch;margin-left:0
+      }
+      .site-nav.open{display:flex}
+      .site-nav a{padding:10px 12px}
+      .nav-toggle{display:inline-flex}
+      .search-wrap{order:1;flex:1 1 100%;max-width:none}
+      .brand{order:0}
+      .site-nav{order:3}
+      .nav-toggle{margin-left:auto;order:2}
+      .hero{min-height:auto;padding:40px 0 12px}
+    }
+    @media (max-width:700px){
+      .section{padding-top:70px}
+      .timeline{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .footer-inner{flex-direction:column}
+      .hero-copy h1{font-size:clamp(2.6rem,16vw,4.6rem)}
+      .search-wrap{max-width:none}
+    }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#home">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="siteSearch" type="search" placeholder="Search grades, parties, Irreechaa..." aria-label="Search site" />
+        <div id="searchResults" class="search-results" aria-label="Search suggestions"></div>
+      </div>
+
+      <a class="brand" href="#home" aria-label="GadaaSystem home">
+        <span class="brand-mark">G</span>
+        <span class="brand-text">GadaaSystem <span class="brand-sub">GadaaSystem.com</span></span>
+      </a>
+
+      <button id="navToggle" class="nav-toggle" aria-label="Open menu">☰</button>
+      <nav class="site-nav" id="siteNav" aria-label="Primary navigation">
+        <a href="#home">Home</a>
+        <a href="#grades">Grade</a>
+        <a href="#parties">Parties</a>
+        <a href="#customs">Customs</a>
+        <a href="#federations">Federations</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="section hero">
+      <div class="wrap">
+        <div class="hero-grid fade-up">
+          <div class="hero-copy">
+            <span class="eyebrow">Home</span>
+            <h1>GadaaSystem</h1>
+            <p class="subtitle">A Native-Level Knowledge Hub on the Gadaa System of the Oromo People</p>
+            <p class="lead">Gadaa is the Oromo age-based, rotational, democratic system of social order and governance. This site exists because the knowledge is often scattered; here, the details are gathered, explained clearly, and kept in one place.</p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#grades">Start with the grades</a>
+              <a class="btn ghost" href="#about">Why this site exists</a>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orb one"></div>
+            <div class="orb two"></div>
+            <div class="orb three"></div>
+            <div class="core">G</div>
+            <svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="120" cy="120" r="78"></circle>
+              <path d="M120 42v156M42 120h156M65 65l110 110M175 65 65 175"></path>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-grid" style="margin-top:24px">
+          <a class="card" href="#grades"><span class="tag">Page</span><h3>The Gadaa Grades</h3><p>From Dabballee to Gadamoojjii, the life-course is explained with roles, age intervals, and clear meaning.</p></a>
+          <a class="card" href="#parties"><span class="tag">Page</span><h3>The Five Parties</h3><p>Meelbaa, Muudana, Kiilolee, Biifolee, and Michillee are set out in plain, human English.</p></a>
+          <a class="card" href="#customs"><span class="tag">Page</span><h3>Irreechaa & Customs</h3><p>Learn the meaning of thanksgiving, sacred water, seasonal renewal, and Oromo social memory.</p></a>
+          <a class="card" href="#federations"><span class="tag">Page</span><h3>Gadaa Federations</h3><p>See why the system is organized into two broad federational traditions and how they differ.</p></a>
+          <a class="card" href="#about"><span class="tag">Page</span><h3>About GadaaSystem</h3><p>Read the objective of the website in polished form and understand why the archive matters.</p></a>
+          <a class="card" href="#contact"><span class="tag">Page</span><h3>Contact</h3><p>Reach the site through Telegram, email, or the built-in message form.</p></a>
+         
+       </div>
+
+        <div class="motif">
+            <svg viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M25 150c30-20 45-55 45-90"></path>
+              <path d="M235 150c-30-20-45-55-45-90"></path>
+              <path d="M130 20c0 28 0 50 0 150"></path>
+              <circle cx="130" cy="92" r="55"></circle>
+              <circle cx="130" cy="92" r="30"></circle>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="grades" class="section">
+      <div class="wrap">
+        <div class="section-head fade-up">
+          <span class="section-badge">Page 2 · Grades</span>
+          <h2>The Gadaa Grades</h2>
+          <p>The ladder below follows the standard eight-stage life-course commonly used in modern explanations. Some communities use slightly different wording, but the logic stays the same: each stage has a duty, a place, and a social meaning.</p>
+        </div>
+        <div class="grid-8 fade-up">
+          <article class="grade-card"><div class="meta-row"><span class="meta">Dabballee</span><span class="age">0–8 years</span></div><h3>Protected childhood</h3><p><strong>Role:</strong> the early life stage under care and protection.</p><p><strong>Explanation:</strong> Dabballee is where a child is not expected to carry public duty yet. The main concern is safety, belonging, learning, and being formed inside the moral world of the community.</p></article>
+          <img src ="nn.jpg"length="600"width="800"allign=:center>
+          <article class="grade-card"><div class="meta-row"><span class="meta">Gaammee</span><span class="age">8–16 years</span></div><h3>Learning discipline</h3><p><strong>Role:</strong> early training in conduct, memory, and social order.</p><p><strong>Explanation:</strong> Gaammee is the first serious school of social life. The child begins to learn restraint, obedience, oral knowledge, and the basic rules that hold the community together.</p></article>
+         <article class="grade-card"><div class="meta-row"><span class="meta">Foollee</span><span class="age">16–24 years</span></div><h3>Testing strength</h3><p><strong>Role:</strong> active youth stage with visible service.</p><p><strong>Explanation:</strong> Foollee is the stage of energy turned into discipline. Strength, courage, and work are expected, but not as raw impulse. They must serve the community.</p></article>
+         <article class="grade-card"><div class="meta-row"><span class="meta">Kuusaa</span><span class="age">24–32 years</span></div><h3>Storing wisdom</h3><p><strong>Role:</strong> preparing responsibility and carrying memory.</p><p><strong>Explanation:</strong> Kuusaa means a period of gathering and storing experience. The person is expected to be dependable, observe carefully, and become ready for higher public responsibility.</p></article>
+          <article class="grade-card"><div class="meta-row"><span class="meta">Raabaa Doorii</span><span class="age">32–40 years</span></div><h3>Guarding the threshold</h3><p><strong>Role:</strong> senior preparation before full office.</p><p><strong>Explanation:</strong> This is a serious bridge stage. It prepares people for formal leadership and public authority, and it teaches that power is a duty, not a trophy.</p></article>
+          <article class="grade-card"><div class="meta-row"><span class="meta">Gadaa</span><span class="age">40–48 years</span></div><h3>Official authority</h3><p><strong>Role:</strong> the ruling class in office.</p><p><strong>Explanation:</strong> This is the peak public office stage. The cohort leads, judges, organizes, and carries responsibility for the wider social order during its fixed period.</p></article>
+           <img src ="gg.jpg"length="600"width="800"allign=:center>
+
+          <article class="grade-card"><div class="meta-row"><span class="meta">Yuuba</span><span class="age">48–56 years</span></div><h3>Experienced counsel</h3><p><strong>Role:</strong> advising rather than commanding.</p><p><strong>Explanation:</strong> Yuuba is where authority becomes wisdom. The person no longer rules as the main office-holder but remains useful as counsel, memory, and moral weight.</p></article>
+          <article class="grade-card"><div class="meta-row"><span class="meta">Gadamoojjii</span><span class="age">56+ years</span></div><h3>Honored elderhood</h3><p><strong>Role:</strong> respected elder and keeper of memory.</p><p><strong>Explanation:</strong> Gadamoojjii is the honored elder stage. The person is not finished; rather, they become a deep source of judgment, history, blessing, and social continuity.</p></article>
+        </div>
+        <p class="summary fade-up">The whole life-course moves like a staircase: child, learner, youth, preparer, leader, adviser, elder. None of these stages is decorative. Each has a social job, and each deserves serious respect.</p>
+      </div>
+    </section>
+
+<video src ="vv.mp4"length="600"width="800"allign="center" controls> </video>
+    <section id="parties" class="section">
+      <div class="wrap">
+        <div class="section-head fade-up">
+          <span class="section-badge">Page 3 · Parties</span>
+          <h2>The Five Parties of Gadaa</h2>
+          <p>These are the core reference names used here. Different Oromo branches may pronounce or label them slightly differently, but the logic stays the same: one party rules at a time, and power moves in a fixed rhythm.</p>
+        </div>
+        <div class="party-grid fade-up">
+          <article class="party-card">
+            <h3>Meelbaa</h3>
+            <p><strong>Core character:</strong> the opening party, often imagined as the first step in a long political family.</p>
+            <ul class="party-points"><li>When it comes to power, it sets the tone for discipline and public order.</li><li>Its duty is to lead with clarity, not with chaos.</li><li>It represents the beginning of a long rotation, not a permanent claim.</li></ul>
+            <span class="party-chip">First in the rotation</span>
+          </article>
+          <article class="party-card">
+            <h3>Muudana</h3>
+            <p><strong>Core character:</strong> steady, organized, and bound to continuity rather than spectacle.</p>
+            <ul class="party-points"><li>Its power phase is about keeping institutions calm and usable.</li><li>It shows that governance is a chain of duty passed in order.</li><li>It is part of a collective sequence, not a rival camp in the modern sense.</li></ul>
+            <span class="party-chip">Second in the rotation</span>
+          </article>
+          <article class="party-card">
+            <h3>Kiilolee</h3>
+            <p><strong>Core character:</strong> mature public presence, with growing responsibility and social weight.</p>
+            <ul class="party-points"><li>It is expected to stabilize rather than overreach.</li><li>It manages public matters with patience and a strong communal eye.</li><li>Its authority exists because the cycle reached it, not because it seized anything.</li></ul>
+            <span class="party-chip">Third in the rotation</span>
+          </article>
+          <article class="party-card">
+            <h3>Biifolee</h3>
+            <p><strong>Core character:</strong> a more tested and demanding phase of public responsibility.</p>
+            <ul class="party-points"><li>Its job is to protect continuity under pressure.</li><li>It works within the inherited order of the system.</li><li>It reminds us that authority is seasonal and accountable.</li></ul>
+            <span class="party-chip">Fourth in the rotation</span>
+          </article>
+          <article class="party-card" style="grid-column:1/-1">
+            <h3>Michillee</h3>
+            <p><strong>Core character:</strong> the closing party in the five-name cycle, carrying the dignity of completion and preparation for the next return.</p>
+            <ul class="party-points"><li>Its power is not the end of the system; it is the completion of one round and the quiet preparation for the next.</li><li>It reflects the Oromo idea that time moves in order, not in a scramble.</li><li>It is a reminder that authority belongs to the cycle, not to one personality.</li></ul>
+            <span class="party-chip">Fifth in the rotation</span>
+          </article>
+        </div>
+        <div class="timeline-card fade-up">
+          <h3 style="font-size:1.35rem">Forty-year rhythm</h3>
+          <p style="color:var(--muted);margin:8px 0 0">Each party comes to power in fixed order. Power rotates; it does not concentrate. The competition is inside the party’s own cohort, not between modern-style rival parties.</p>
+          <div class="timeline">
+            <div class="timeline-step"><strong>Meelbaa</strong><span>first turn</span></div>
+            <div class="timeline-step"><strong>Muudana</strong><span>second turn</span></div>
+            <div class="timeline-step"><strong>Kiilolee</strong><span>third turn</span></div>
+            <div class="timeline-step"><strong>Biifolee</strong><span>fourth turn</span></div>
+            <div class="timeline-step"><strong>Michillee</strong><span>fifth turn</span></div>
+          </div>
+          <p class="timeline-note">Regional naming can vary, but the logic stays the same: the wheel turns, the wheel does not freeze.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="customs" class="section">
+      <div class="wrap">
+        <div class="section-head fade-up">
+          <span class="section-badge">Page 4 · Customs</span>
+          <h2>Customs: Irreechaa & Social Activities</h2>
+          <p>Irreechaa is the clearest public face of Oromo gratitude, memory, and renewal. Around it sit other customs that keep Gadaa alive as a living social system rather than a museum label.</p>
+        </div>
+        <div class="feature-panel fade-up">
+          <div class="feature-copy panel">
+            <h3 style="font-size:1.5rem;margin-bottom:10px">Irreechaa in detail</h3>
+            <p><strong>What it is:</strong> Irreechaa is a thanksgiving festival. It marks the end of the rainy season and the arrival of Birraa, the season of renewal.</p>
+            <p><strong>What it means:</strong> people thank Waaqaa for life, land, water, harvest, health, and the community itself. It is prayer, memory, and renewal in one event.</p>
+            <p><strong>Where and when:</strong> it is usually celebrated at sacred lakes and rivers such as Hora Harsadii and Hora Finfinne, often around the seasonal turn into springtime for Oromo communities.</p>
+            <p><strong>Ritual details:</strong> people carry green grass and flowers, dip them into water, and sprinkle themselves. Elders and religious leaders guide blessings, prayers, and public gratitude.</p>
+            <p><strong>Social meaning:</strong> Irreechaa is no longer only a ritual. It has become a living sign of Oromo identity, unity, resilience, and continuity across generations and diaspora communities.</p>
+           
+            <p>Imagine a sea of Oromo people walking together under the sun, smiling, singing, and dipping grass into sacred water. The scene is simple, but the meaning is huge.</p>
+ <img src ="ll.jpg"length="600"width="800">
+         </div>
+          <div class="feature-side">
+            <div class="feature-mini"><h4>Seasonal meaning</h4><p>Rain gives way to light, hardship gives way to relief, and the community turns toward hope.</p></div>
+            <div class="feature-mini"><h4>Spiritual center</h4><p>Gratitude to Waaqaa sits at the center. The festival is not performance alone; it is prayer made public.</p></div>
+            <div class="feature-mini"><h4>Living tradition</h4><p>It grows with time, yet it remains rooted in older Oromo ways of gathering, thanking, and blessing.</p></div>
+          </div>
+        </div>
+        <div class="dual-lists fade-up">
+          <div class="list-card">
+            <h3>Other Gadaa-linked customs</h3>
+            <ul>
+              <li><strong>Caffee-style assemblies:</strong> open gatherings where disputes are resolved, public issues are discussed, and community law is spoken aloud.</li>
+              <li><strong>Power-transfer rituals:</strong> formal ceremonies that mark the handover from one Gadaa class to the next with order and dignity.</li>
+              <li><strong>Seasonal rites:</strong> practices that connect farming, rain, pasture, time, and blessing.</li>
+            </ul>
+          </div>
+          <div class="list-card">
+            <h3>Youth and memory practices</h3>
+            <ul>
+              <li><strong>Storytelling circles:</strong> older people pass down history, morality, and social memory in spoken form.</li>
+              <li><strong>Youth training:</strong> younger generations are taught discipline, service, and public responsibility before they ever hold authority.</li>
+              <li><strong>Relational order:</strong> customs keep the community from becoming scattered; they hold people together by duty and respect.</li>
+        
+                </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+<video src ="ll.mp4"length="600"width="800"allign="center" controls> </video>
+    <section id="federations" class="section">
+      <div class="wrap">
+        <div class="section-head fade-up">
+          <span class="section-badge">Page 5 · Federations</span>
+          <h2>Federations of Gadaa</h2>
+          <p>Gadaa is not one flat block. Oromo communities are spread across wide regions, so the system grows in two broad federational traditions. The point is shared order with room for local difference.</p>
+        </div>
+        <div class="feature-panel fade-up">
+          <div class="panel">
+            <h3 style="font-size:1.45rem;margin-bottom:10px">Why two federations?</h3>
+            <p style="color:var(--muted);margin:0 0 12px">Because Oromo communities live in many places, the system needs both unity and local breathing room. The two federations keep the core principles the same while allowing regional councils to work with their own realities.</p>
+            <p style="color:var(--muted);margin:0 0 12px">This is federal in the indigenous sense: power is shared between local and broader levels. It is not a single tower. It is a linked set of councils.</p>
+            <p style="color:var(--muted);margin:0">The two classical labels used in modern scholarship are the Boorana/Borana-type and the Bareentuu/Barentu-type traditions.</p>
+          </div>
+          <div class="feature-side">
+            <div class="feature-mini"><h4>Boorana-type</h4><p>Broadly associated with western and central Oromo spaces, especially the zones usually grouped in academic summaries as the western side of the Oromo homeland.</p></div>
+            <div class="feature-mini"><h4>Bareentuu-type</h4><p>Broadly associated with eastern and south-eastern Oromo spaces, where the system appears through related but locally shaped councils.</p></div>
+          </div>
+        </div>
+        <div class="dual-lists fade-up">
+          <div class="list-card">
+            <h3>Boorana-type federation</h3>
+            <ul>
+              <li><strong>West Wollega & Kellem Wollega:</strong> western Oromo areas where Gadaa is adapted to local community structure.</li>
+              <li><strong>East Wollega & Horo Guduru:</strong> central-western areas that preserve strong council and assembly traditions.</li>
+              <li><strong>Ilubabor & Jimma:</strong> south-western zones where Oromo institutions interact with deep local history.</li>
+              <li><strong>North Shewa & West Shewa:</strong> central highland zones with strong Gadaa memory and public gatherings.</li>
+              <li><strong>East Shewa & South-East Shewa:</strong> areas where the federal logic of shared authority remains important.</li>
+            </ul>
+            <p>The exact mapping can vary by source, but the broad western-central family is the key idea.</p>
+          </div>
+          <div class="list-card">
+            <h3>Bareentuu-type federation</h3>
+            <ul>
+              <li><strong>Arsii & West Arsii:</strong> strong eastern Oromo spaces with their own local Gadaa texture.</li>
+              <li><strong>East Hararghe:</strong> a major eastern zone where customary governance remains culturally visible.</li>
+              <li><strong>West Hararghe:</strong> a related eastern zone with strong community memory and local institutions.</li>
+              <li><strong>Bale:</strong> a southern-eastern Oromo area where the federation’s logic is still deeply felt.</li>
+              <li><strong>Gujii and related southern groupings:</strong> communities that preserve distinct but connected Oromo political traditions.</li>
+            </ul>
+            <p>The exact subgroup labels differ across Oromo branches, so this site keeps the language broad and readable on purpose.</p>
+          </div>
+        </div>
+        <div class="panel fade-up" style="margin-top:18px"><p style="margin:0;color:var(--secondary)">That federal structure is the quiet genius of the system: local, but never isolated; pan-Oromo, but never flattened into one voice.</p></div>
+      </div>
+    </section>
+<video src ="go.mp4"length="600"width="800"allign="center" controls> </video>
+    <section id="about" class="section">
+      <div class="wrap">
+        <div class="section-head fade-up">
+          <span class="section-badge">Page 6 · About</span>
+          <h2>About GadaaSystem.com</h2>
+          <p>This site exists for one reason: to turn scattered Gadaa knowledge into one careful, readable, living archive.</p>
+        </div>
+        <div class="about-stack fade-up">
+          <div class="about-block panel"><p>This website exists to equip users with a deep, native-level understanding of the Gadaa system, accurate and guaranteed. Every single detail matters. It solves the problem of scattered information by gathering all reliable, well-explained details about Gadaa into one living digital archive.</p></div>
+          <div class="about-block panel"><p>Why this matters: Gadaa is recognized by UNESCO as an indigenous democratic socio-political system of the Oromo, and it is still alive as a living heritage, not a dead exhibit. This site honors elder knowledge while making it accessible to young people, students, and global learners.</p></div>
+          <div class="about-block panel"><p>GadaaSystem.com is built with respect for Oromo people, Oromo memory, and Oromo intellectual dignity. The goal is not decoration. The goal is clarity, accuracy, and cultural seriousness.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="wrap">
+        <div class="section-head fade-up">
+          <span class="section-badge">Page 7 · Contact</span>
+          <h2>Contact GadaaSystem</h2>
+          <p>We welcome questions, corrections, and collaboration from scholars, elders, and learners.</p>
+        </div>
+        <div class="contact-grid fade-up">
+          <a class="contact-card" href="https://t.me/Eagle1232025" target="_blank" rel="noopener noreferrer"><span class="icon-badge" aria-hidden="true">✈</span><div><strong>Chat on Telegram: @Eagle1232025</strong><p>Open the Telegram app or web page and send a message directly.</p></div></a>
+          <a class="contact-card" href="mailto:wadatona447@gmail.com"><span class="icon-badge" aria-hidden="true">✉</span><div><strong>Email: wadatona447@gmail.com</strong><p>Use email for corrections, sources, or collaboration requests.</p></div></a>
+        </div>
+        <div class="form-card fade-up">
+          <h3 style="font-size:1.35rem;margin-bottom:10px">Short contact form</h3>
+          <p style="color:var(--muted);margin:0 0 14px">This form opens an email draft to the same address.</p>
+          <form id="contactForm">
+            <div class="form-grid">
+              <label class="field"><span>Name</span><input name="name" type="text" placeholder="Your name" required></label>
+              <label class="field"><span>Email</span><input name="email" type="email" placeholder="Your email" required></label>
+              <label class="field full"><span>Message</span><textarea name="message" placeholder="Write your question, correction, or collaboration idea" required></textarea></label>
+            </div>
+            <div class="form-actions"><button class="btn primary" type="submit">Send Email Draft</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <h3>GadaaSystem</h3>
+        <p>One living archive for accurate Oromo Gadaa knowledge.</p>
+      </div>
+      <div class="footer-links"><a href="#about">About</a><a href="#grades">Grades</a><a href="#customs">Irreechaa</a><a href="#contact">Contact</a></div>
+      <p>© 2026 GadaaSystem.com</p>
+    </div>
+  </footer>
+
+  <button id="topBtn" class="top-btn" aria-label="Back to top">↑</button>
+
+  <script>
+    const SITE_INDEX = [
+      { title: 'Home', target: '#home', excerpt: 'Overview and guided entry into the Gadaa archive.', keywords: ['home','overview','gadaasystem'] },
+      { title: 'The Gadaa Grades', target: '#grades', excerpt: 'Dabballee through Gadamoojjii.', keywords: ['grade','grades','dabballee','gaammee','foollee','kuusaa','raabaa doorii','gadaa','yuuba','gadamoojjii'] },
+      { title: 'The Five Parties', target: '#parties', excerpt: 'Meelbaa, Muudana, Kiilolee, Biifolee, Michillee.', keywords: ['parties','miseensota','meelbaa','muudana','kiilolee','biifolee','michillee'] },
+      { title: 'Irreechaa & Customs', target: '#customs', excerpt: 'Thanksgiving, sacred water, and social customs.', keywords: ['customs','irreechaa','waaqaa','hora harsadii','hora finfinne'] },
+      { title: 'Gadaa Federations', target: '#federations', excerpt: 'Two federational traditions and their broad regional logic.', keywords: ['federations','borana','bareentuu','barentu','confederacy'] },
+      { title: 'About GadaaSystem', target: '#about', excerpt: 'Purpose, archive, and why accuracy matters.', keywords: ['about','objective','archive'] },
+      { title: 'Contact', target: '#contact', excerpt: 'Telegram, email, and the contact form.', keywords: ['contact','telegram','email','message'] },
+      { title: 'Irreechaa', target: '#customs', excerpt: 'Seasonal thanksgiving and renewal.', keywords: ['irreechaa','thanksgiving'] },
+      { title: 'Meelbaa', target: '#parties', excerpt: 'The opening party in the rotation.', keywords: ['meelbaa'] },
+      { title: 'Muudana', target: '#parties', excerpt: 'The second party in the rotation.', keywords: ['muudana'] },
+      { title: 'Kiilolee', target: '#parties', excerpt: 'The third party in the rotation.', keywords: ['kiilolee'] },
+      { title: 'Biifolee', target: '#parties', excerpt: 'The fourth party in the rotation.', keywords: ['biifolee'] },
+      { title: 'Michillee', target: '#parties', excerpt: 'The closing party in the rotation.', keywords: ['michillee'] }
+    ];
+
+    const navToggle = document.getElementById('navToggle');
+    const siteNav = document.getElementById('siteNav');
+    const siteSearch = document.getElementById('siteSearch');
+    const searchResults = document.getElementById('searchResults');
+    const topBtn = document.getElementById('topBtn');
+    const sections = [...document.querySelectorAll('main .section')];
+
+    function scoreItem(query,item){
+      const q=query.toLowerCase().trim();
+      if(!q) return 0;
+      let score=0;
+      const title=item.title.toLowerCase();
+      const excerpt=item.excerpt.toLowerCase();
+      if(title===q) score+=100;
+      if(title.includes(q)) score+=60;
+      if(excerpt.includes(q)) score+=35;
+      for(const kw of item.keywords){ if(kw.includes(q)) score+=30; if(q.includes(kw)) score+=24; }
+      for(const word of q.split(/\s+/).filter(Boolean)){ if(title.includes(word)) score+=8; if(excerpt.includes(word)) score+=5; }
+      return score;
+    }
+
+    function renderResults(query){
+      const q=query.trim();
+      if(q.length<2){searchResults.classList.remove('active'); searchResults.innerHTML=''; return;}
+      const results=SITE_INDEX.map(item=>({...item,score:scoreItem(q,item)})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
+      if(!results.length){searchResults.innerHTML='<div style="padding:12px 14px;color:var(--muted)">No direct match. Try a page name or topic.</div>'; searchResults.classList.add('active'); return;}
+      searchResults.innerHTML=results.map(item=>`<a class="search-item" href="${item.target}"><strong>${item.title}</strong><small>${item.excerpt}</small></a>`).join('');
+      searchResults.classList.add('active');
+    }
+
+    function closeMenu(){siteNav?.classList.remove('open')}
+    navToggle?.addEventListener('click',()=>siteNav.classList.toggle('open'));
+    siteSearch?.addEventListener('input',e=>renderResults(e.target.value));
+    siteSearch?.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){
+        const first=searchResults.querySelector('a');
+        if(first) window.location.hash=first.getAttribute('href');
+      }
+      if(e.key==='Escape') searchResults.classList.remove('active');
+    });
+    document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap')) searchResults.classList.remove('active'); if(!e.target.closest('.site-nav')&&!e.target.closest('#navToggle')) closeMenu()});
+    searchResults.addEventListener('click',()=>{searchResults.classList.remove('active'); closeMenu()});
+    topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+    const toggleTop=()=>{if(window.scrollY>420) topBtn.classList.add('show'); else topBtn.classList.remove('show')}; window.addEventListener('scroll',toggleTop,{passive:true}); toggleTop();
+    const navLinks=[...document.querySelectorAll('.site-nav a')];
+    const navObserver=new IntersectionObserver(entries=>{
+      const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(!visible) return;
+      const id=visible.target.id;
+      navLinks.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+id));
+    },{rootMargin:'-40% 0px -50% 0px',threshold:[0.15,0.3,0.5]});
+    sections.forEach(section=>navObserver.observe(section));
+    const form=document.getElementById('contactForm');
+    form?.addEventListener('submit',e=>{
+      e.preventDefault();
+      const data=new FormData(form);
+      const name=encodeURIComponent(data.get('name')||'');
+      const email=encodeURIComponent(data.get('email')||'');
+      const message=encodeURIComponent(data.get('message')||'');
+      const subject=encodeURIComponent(`GadaaSystem message from ${name}`);
+      const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+      window.location.href=`mailto:wadatona447@gmail.com?subject=${subject}&body=${body}`;
+    });
+  </script>
+  <html>
+<ul>
+  <li>NAME OF GROUP MEMBERS
+</ul>
+<table border=1>
+<tr>
+<th>N.O</th>
+<th>Students Name </th>
+<th>Roll.No </th>
+<th> Grade</th>
+</tr>
+<tr>
+<td>1</td>
+<td> Wado Tona </td>
+<td> 36 </td>
+<td>11B</td>
+</tr>
+<tr>
+<td>2</td>
+<td> Sura Zelalam </td>
+<td> 34 </td>
+<td>11B</td>
+</tr>
+<tr>
+<td>3</td>
+<td> Sifan Amsalu </td>
+<td> 33 </td>
+<td>11B</td>
+</tr>
+<tr>
+<td>4</td>
+<td> Elias Alamu </td>
+<td> 9 </td>
+<td>11B</td>
+</tr>
+<tr>
+<td>5</td>
+<td> Tsion Nuguse </td>
+<td> 35 </td>
+<td>11B</td>
+</tr>
+<tr>
+<td>6</td>
+<td> Bekele Alemaheyu </td>
+<td> 6 </td>
+<td>11B</td>
+</tr>
+<tr>
+<td>7</td>
+<td> Yanet Mugzer</td>
+<td> 37 </td>
+<td>11B</td>
+</tr>
+</table>
+</body>
+</html>
